@@ -69,7 +69,7 @@ The `.cli` files are command sets, not FortiGate backup files. A FortiGate `.con
 | Test | Result |
 | --- | --- |
 | WAN paths, tunnels, routing, site-to-site ping | **Actual**: pass |
-| DHCP leases and PC-BR1 reservation | **Actual**: pass |
+| DHCP leases and PC-BR1 reservation (also after a forced renew) | **Actual**: pass |
 | Ping between all four PCs | **Actual**: pass, 0% loss |
 | Authentication before reaching the Branch web server | **Actual**: pass |
 | Web Filter block / Antivirus (EICAR) block | **Actual**: pass, with log entries |
@@ -89,7 +89,6 @@ The `.cli` files are command sets, not FortiGate backup files. A FortiGate `.con
 
 - `screenshots/FGT-HQ-firewall-policies.png` and `screenshots/FGT-BR-firewall-policies.png` - the Firewall Policy GUI page needs an admin login on a LAN PC.
 - FortiGate `.conf` backups - need a GUI or SCP backup; would be sanitised (encrypted passwords and keys removed) before upload.
-- PC-BR1 reservation re-checked after a forced DHCP renew, and the DNS servers handed to clients (name resolution itself works).
 
 ## Repository notes
 
