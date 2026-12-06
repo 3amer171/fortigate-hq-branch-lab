@@ -4,10 +4,28 @@ All images are real captures from the EVE-NG lab on 2026-12-06. Console captures
 
 ## Firewall Policy page (GUI)
 
-| File | Status |
+Taken from the FortiGate web GUI on a LAN PC (admin login over HTTP), 2026-12-07, Firefox at 50 % zoom, *By Sequence* view.
+
+| File | What it shows |
 | --- | --- |
-| `FGT-HQ-firewall-policies.png` | Pending: needs an admin GUI login on a HQ PC |
-| `FGT-BR-firewall-policies.png` | Pending: needs an admin GUI login on a Branch PC |
+| [`FGT-HQ-firewall-policies.png`](FGT-HQ-firewall-policies.png) | FGT-HQ from PC-HQ1: HQ-to-BR-WEB-Auth (group HQ-Users, HTTP + WEB-8080), HQ-to-BR, BR-to-HQ, HQ-to-Internet (NAT enabled), Implicit Deny (logging enabled). AV-LAB, WF-LAB and certificate-inspection on every accept policy |
+| [`FGT-BR-firewall-policies.png`](FGT-BR-firewall-policies.png) | FGT-BR from PC-BR2: HQ-to-BR (includes WEB-8080), BR-to-HQ, BR-to-Internet (NAT enabled), Implicit Deny |
+
+## Other GUI pages
+
+| File | What it shows |
+| --- | --- |
+| [`gui/fgt-hq-sdwan-zones.png`](gui/fgt-hq-sdwan-zones.png) | FGT-HQ *Network > SD-WAN*: zone VPN_OVERLAY with members VPN1 and VPN2 |
+| [`gui/fgt-hq-sdwan-performance-sla.png`](gui/fgt-hq-sdwan-performance-sla.png) | FGT-HQ Performance SLAs: HC_VPN1 (172.16.1.2) and HC_VPN2 (172.16.2.2), 0 % packet loss, ~1-2 ms latency |
+| [`gui/fgt-hq-ipsec-tunnels.png`](gui/fgt-hq-ipsec-tunnels.png) | FGT-HQ *VPN > IPsec Tunnels*: VPN1 on WAN1 (port2) and VPN2 on WAN2 (port3), both Up |
+| [`gui/fgt-hq-webfilter-wf-lab.png`](gui/fgt-hq-webfilter-wf-lab.png) | WF-LAB profile: static URL filter `*blocked*`, Wildcard, Block (opened in the editor and cancelled, nothing changed) |
+| [`gui/fgt-hq-user-groups.png`](gui/fgt-hq-user-groups.png) | FGT-HQ user group HQ-Users with member hquser (used by the authentication policy) |
+| [`gui/fgt-hq-dns-dynamic-from-port4.png`](gui/fgt-hq-dns-dynamic-from-port4.png) | FGT-HQ *Network > DNS*: static 96.45.45.45 / 96.45.46.46, and 192.168.248.2 obtained dynamically on INTERNET (port4) - the server the LAN clients receive |
+| [`gui/fgt-br-sdwan-zones.png`](gui/fgt-br-sdwan-zones.png) | FGT-BR SD-WAN zone VPN_OVERLAY with VPN1 and VPN2 |
+| [`gui/fgt-br-network-dashboard.png`](gui/fgt-br-network-dashboard.png) | FGT-BR network dashboard: 11 routes, 2 DHCP clients, 2 SD-WAN members, VPN1 to 10.0.0.1 and VPN2 to 10.0.1.1 up |
+| [`gui/fgt-br-dhcp-leases-reserved.png`](gui/fgt-br-dhcp-leases-reserved.png) | FGT-BR DHCP leases: 192.168.20.100 (PC-BR2, not reserved) and PC-BR1 50:00:00:05:00:00 **Reserved** (the GUI shows its IP by the address-object name BR-WEB = 192.168.20.10) |
+
+The red "FortiGate time is out of sync" banner appears because the VMs have no NTP/FortiGuard access; it does not affect the lab.
 
 ## Evidence
 
