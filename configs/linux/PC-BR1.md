@@ -69,7 +69,7 @@ config system dhcp server
 end
 ```
 
-The reserved address sits outside the dynamic pool. FortiOS 7.0.12 accepted it and handed it out (lease list above).
+The reserved address sits outside the dynamic pool. FortiOS 7.0.12 accepted it and handed it out (lease list above). It is handed out again after a forced renew (`nmcli connection down netplan-eth0; nmcli connection up netplan-eth0`): [24](../../screenshots/evidence/24-pc-br1-reservation-after-renew.png).
 
 Find the MAC three ways: `ip -br link show eth0` on the PC, `get system arp` on FGT-BR after a ping, or the node's **First Eth MAC Address** in EVE-NG.
 
