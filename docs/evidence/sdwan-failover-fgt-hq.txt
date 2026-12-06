@@ -1,0 +1,67 @@
+SD-WAN per-tunnel failover test - FGT-HQ, FortiOS v7.0.12 - captured 2026-12-06
+Traffic: execute ping from FGT-HQ LAN address 192.168.10.1 to PC-BR1 192.168.20.10 (BR-WEB)
+
+### 0. Interface index map
+FGT-HQ # diagnose netlink interface list VPN1
+if=VPN1 family=00 type=768 index=17 mtu=1420 link=0 master=0
+FGT-HQ # diagnose netlink interface list VPN2
+if=VPN2 family=00 type=768 index=18 mtu=1420 link=0 master=0
+
+### 1. Both tunnels healthy - 50 pings
+FGT-HQ # get vpn ipsec tunnel summary            (before)
+'VPN2' 10.0.1.2:0 selectors(total,up): 1/1 rx(pkt,err): 16186/0 tx(pkt,err): 16186/175
+'VPN1' 10.0.0.2:0 selectors(total,up): 1/1 rx(pkt,err): 16176/0 tx(pkt,err): 16210/174
+FGT-HQ # get vpn ipsec tunnel summary            (after 50 pings)
+'VPN2' 10.0.1.2:0 selectors(total,up): 1/1 rx(pkt,err): 16382/0 tx(pkt,err): 16382/175
+'VPN1' 10.0.0.2:0 selectors(total,up): 1/1 rx(pkt,err): 16422/0 tx(pkt,err): 16456/174
+-> VPN1 tx +246, VPN2 tx +196. Both carry SD-WAN health-check probes; the ~50 extra packets on VPN1 are the test pings.
+
+FGT-HQ # diagnose sys sdwan member
+Member(1): interface: VPN1, flags=0xc , gateway: 10.0.0.2, priority: 1 1024, weight: 0
+Member(2): interface: VPN2, flags=0xc , gateway: 10.0.1.2, priority: 10 1024, weight: 0
+
+FGT-HQ # diagnose sys session list   (filter: dst 192.168.20.10, proto 1)
+statistic(bytes/packets/allow_err): org=4200/50/1 reply=4200/50/1 tuples=2
+orgin->sink: org out->post, reply pre->in dev=0->17/17->9 gwy=0.0.0.0/192.168.10.1
+hook=out dir=org act=noop 192.168.10.1:20736->192.168.20.10:8(0.0.0.0:0)
+-> egress dev 17 = VPN1
+
+### 2. Failover - FGT-HQ port2 (VPN1 underlay) set down, then 50 pings
+FGT-HQ # diagnose sys sdwan health-check
+Health Check(HC_VPN1):
+Seq(1 VPN1): state(dead), packet-loss(100.000%) sla_map=0x0
+Health Check(HC_VPN2):
+Seq(2 VPN2): state(alive), packet-loss(0.000%) latency(1.780), jitter(1.283)
+
+FGT-HQ # get router info routing-table all  (extract)
+S*      0.0.0.0/0 [5/0] via 192.168.248.2, port4, [1/0]
+S       192.168.20.0/24 [1/0] via VPN2 tunnel 10.0.1.2, [10/0]
+
+FGT-HQ # get vpn ipsec tunnel summary            (before)
+'VPN2' 10.0.1.2:0 selectors(total,up): 1/1 rx(pkt,err): 16505/0 tx(pkt,err): 16505/175
+'VPN1' 10.0.0.2:0 selectors(total,up): 1/1 rx(pkt,err): 16504/0 tx(pkt,err): 16559/195
+FGT-HQ # get vpn ipsec tunnel summary            (after 50 pings)
+'VPN2' 10.0.1.2:0 selectors(total,up): 1/1 rx(pkt,err): 16782/0 tx(pkt,err): 16782/175
+'VPN1' 10.0.0.2:0 selectors(total,up): 1/1 rx(pkt,err): 16504/0 tx(pkt,err): 16672/308
+-> VPN1 rx +0 (nothing received; tx attempts only add errors), VPN2 rx +277 (probes + ping replies).
+
+FGT-HQ # diagnose sys session list
+statistic(bytes/packets/allow_err): org=4200/50/1 reply=4200/50/1 tuples=2
+orgin->sink: org out->post, reply pre->in dev=0->18/18->9 gwy=0.0.0.0/192.168.10.1
+-> egress dev 18 = VPN2. 50/50 replies received.
+
+### 3. Recovery - port2 set up again, then 30 pings
+FGT-HQ # get vpn ipsec tunnel summary            (after 30 pings)
+'VPN2' 10.0.1.2:0 selectors(total,up): 1/1 rx(pkt,err): 17056/0 tx(pkt,err): 17056/175
+'VPN1' 10.0.0.2:0 selectors(total,up): 1/1 rx(pkt,err): 96/0 tx(pkt,err): 96/0
+-> VPN1 re-negotiated (counters restarted).
+--- 192.168.20.10 ping statistics ---
+30 packets transmitted, 30 packets received, 0% packet loss
+
+FGT-HQ # diagnose sys session list
+statistic(bytes/packets/allow_err): org=2520/30/1 reply=2520/30/1 tuples=2
+orgin->sink: org out->post, reply pre->in dev=0->17/17->9 gwy=0.0.0.0/192.168.10.1
+-> egress dev 17 = VPN1 again.
+
+### Earlier client-side test (PC-BR1 -> PC-HQ1, FGT-BR port2 down then up)
+60 packets transmitted, 56 received, 6% packet loss, time 59385ms
