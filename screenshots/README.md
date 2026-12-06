@@ -32,5 +32,10 @@ All images are real captures from the EVE-NG lab on 2026-12-06. Console captures
 | 16 | [16-webfilter-log.png](evidence/16-webfilter-log.png) | FGT-HQ web filter log: user hquser, group HQ-Users, policy 1, WF-LAB, blocked |
 | 17 | [17-antivirus-eicar-reset.png](evidence/17-antivirus-eicar-reset.png) | PC-HQ1 download of `eicar.com` is reset |
 | 18 | [18-antivirus-log-fgt-br.png](evidence/18-antivirus-log-fgt-br.png) | FGT-BR antivirus log: `EICAR_TEST_FILE`, AV-LAB, blocked |
+| 19 | [19-pc-hq1-dhcp-dns-implicit-deny.png](evidence/19-pc-hq1-dhcp-dns-implicit-deny.png) | PC-HQ1: DHCP address and route, DNS lookup, RDP to PC-BR1 times out (implicit deny), 8080 connects |
+| 20 | [20-pc-hq1-internet-http-200.png](evidence/20-pc-hq1-internet-http-200.png) | PC-HQ1 reaches `example.com` over the Internet: `HTTP/1.1 200 OK` |
+| 21 | [21-pc-hq1-internet-blocked-and-ping.png](evidence/21-pc-hq1-internet-blocked-and-ping.png) | PC-HQ1: `example.com/blocked` gets the FortiGate 403 block page; ping 8.8.8.8 3/3 |
+| 22 | [22-pc-br2-dhcp-dns-internet-blocked.png](evidence/22-pc-br2-dhcp-dns-internet-blocked.png) | PC-BR2: DHCP address and route, DNS lookup, `example.com/blocked` blocked |
+| 23 | [23-pc-br2-internet-http-200-and-ping.png](evidence/23-pc-br2-internet-http-200-and-ping.png) | PC-BR2: `HTTP/1.1 200 OK` from `example.com`; ping 8.8.8.8 2/3 |
 
 Text output of the per-tunnel SD-WAN test is in [../docs/evidence/sdwan-failover-fgt-hq.txt](../docs/evidence/sdwan-failover-fgt-hq.txt).
