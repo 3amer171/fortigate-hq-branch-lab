@@ -75,8 +75,9 @@ The `.cli` files are command sets, not FortiGate backup files. A FortiGate `.con
 | Web Filter block / Antivirus (EICAR) block | **Actual**: pass, with log entries |
 | SD-WAN failover and recovery, proven with per-tunnel counters and session egress interface | **Actual**: pass ([details](docs/setup-and-verification.md#6-sd-wan-failover-and-recovery)) |
 | Internet from both FortiGates | **Actual**: pass (ping 8.8.8.8) |
-| Internet from LAN clients through source NAT | **Expected**: not captured yet |
-| Implicit deny for unlisted services | **Expected**: not captured yet |
+| Internet from LAN clients through source NAT (both sites) | **Actual**: pass - DNS, HTTP 200, ping, `act=snat` session ([details](docs/setup-and-verification.md#5-internet-access-at-both-sites)) |
+| Web Filter on Internet traffic (both sites) | **Actual**: pass - `example.com/blocked` blocked, logged under the Internet policy |
+| Implicit deny for unlisted services | **Actual**: pass - RDP to PC-BR1 dropped, logged `policyid=0 action="deny"` |
 
 ## Lab-specific limitations
 
@@ -88,7 +89,7 @@ The `.cli` files are command sets, not FortiGate backup files. A FortiGate `.con
 
 - `screenshots/FGT-HQ-firewall-policies.png` and `screenshots/FGT-BR-firewall-policies.png` - the Firewall Policy GUI page needs an admin login on a LAN PC.
 - FortiGate `.conf` backups - need a GUI or SCP backup; would be sanitised (encrypted passwords and keys removed) before upload.
-- Client-side Internet tests (DNS, HTTP, source NAT session) and an implicit-deny log entry.
+- PC-BR1 reservation re-checked after a forced DHCP renew, and the DNS servers handed to clients (name resolution itself works).
 
 ## Repository notes
 
