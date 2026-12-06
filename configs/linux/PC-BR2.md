@@ -55,7 +55,7 @@ FGT-BR # execute dhcp lease-list port1
 | --- | --- | --- |
 | Lease on FGT-BR | `192.168.20.100  50:00:00:06:00:00  ubuntu` in `execute dhcp lease-list` | [09](../../screenshots/evidence/09-fgt-br-dhcp-leases.png) |
 | Reached on LAN | PC-BR1 `ping -c 2 192.168.20.100` - 0% loss | [11](../../screenshots/evidence/11-ping-all-pcs-from-pc-br1.png) |
-| Internet (DNS + HTTP) | Not yet run from this PC | see docs/setup-and-verification.md |
+| Internet (DNS + HTTP) | Resolves `example.com`, `HTTP/1.1 200 OK`, ping 8.8.8.8 2/3; `/blocked` gets the FortiGate block page; source-NATed to 192.168.248.138 | [22](../../screenshots/evidence/22-pc-br2-dhcp-dns-internet-blocked.png), [23](../../screenshots/evidence/23-pc-br2-internet-http-200-and-ping.png) |
 
 ## Console notes (EVE-NG HTML5 VNC)
 

@@ -59,7 +59,8 @@ FGT-HQ # execute dhcp lease-list port1
 | Authentication | Opening `http://192.168.20.10:8080` shows the FortiGate login page; after `hquser` logs in the page loads | [screenshots/evidence/08](../../screenshots/evidence/08-auth-portal-pc-hq1.png), [10](../../screenshots/evidence/10-auth-success-web-server-log.png) |
 | Web Filter | `http://192.168.20.10:8080/blocked/` is blocked by `WF-LAB` | [15](../../screenshots/evidence/15-webfilter-block-page.png), [16](../../screenshots/evidence/16-webfilter-log.png) |
 | Antivirus | Download of `eicar.com` is reset by `AV-LAB` | [17](../../screenshots/evidence/17-antivirus-eicar-reset.png), [18](../../screenshots/evidence/18-antivirus-log-fgt-br.png) |
-| Internet (DNS + HTTP) | Not yet run from this PC | see docs/setup-and-verification.md |
+| Internet (DNS + HTTP) | Resolves `example.com`, `HTTP/1.1 200 OK`, ping 8.8.8.8 3/3; `/blocked` gets the FortiGate block page; source-NATed to 192.168.248.137 | [20](../../screenshots/evidence/20-pc-hq1-internet-http-200.png), [21](../../screenshots/evidence/21-pc-hq1-internet-blocked-and-ping.png) |
+| Implicit deny | `nc -vz -w 3 192.168.20.10 3389` times out, logged `policyid=0` | [19](../../screenshots/evidence/19-pc-hq1-dhcp-dns-implicit-deny.png) |
 
 ## Console notes (EVE-NG HTML5 VNC)
 

@@ -57,7 +57,7 @@ FGT-HQ # execute dhcp lease-list port1
 | Lease | `eth0 UP 192.168.10.100/24`, `default via 192.168.10.1 dev eth0 proto dhcp` | lab output |
 | Gateway | `ping -c 3 192.168.10.1` - 0% loss | lab output |
 | Reached from Branch | PC-BR1 `ping -c 2 192.168.10.100` - 0% loss, TTL 62 | [11](../../screenshots/evidence/11-ping-all-pcs-from-pc-br1.png) |
-| Internet (DNS + HTTP) | Not yet run from this PC | see docs/setup-and-verification.md |
+| Internet (DNS + HTTP) | Not run from this PC; tested from PC-HQ1 and PC-BR2 | see docs/setup-and-verification.md |
 
 ## Console notes (EVE-NG HTML5 VNC)
 

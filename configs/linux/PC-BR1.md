@@ -95,7 +95,7 @@ The EICAR file is not stored in this repository so that GitHub and local antivir
 | Web server | `python3 -m http.server 8080` - `Serving HTTP on 0.0.0.0 port 8080` | [10](../../screenshots/evidence/10-auth-success-web-server-log.png) |
 | Pings | PC-BR2, PC-HQ2, PC-HQ1 - 0% loss | [11](../../screenshots/evidence/11-ping-all-pcs-from-pc-br1.png) |
 | SD-WAN failover (client view) | 60 pings to PC-HQ1 across failover and recovery - 56 received (6% loss) | [14](../../screenshots/evidence/14-sdwan-failover-ping-loss.png) |
-| Internet (DNS + HTTP) | Not yet run from this PC | see docs/setup-and-verification.md |
+| Internet (DNS + HTTP) | Not run from this PC; tested from PC-HQ1 and PC-BR2 | see docs/setup-and-verification.md |
 
 ## Console notes (EVE-NG HTML5 VNC)
 
