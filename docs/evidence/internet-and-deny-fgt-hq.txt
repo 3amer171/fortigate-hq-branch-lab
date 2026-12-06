@@ -1,0 +1,79 @@
+# FGT-HQ / PC-HQ1 - client Internet, web filter and implicit-deny evidence
+# Captured 2026-12-06 (lab clock), FortiOS v7.0.12 build0523.
+# Output copied from the FGT-HQ console and the PC-HQ1 terminal. Nothing edited
+# except removal of blank lines.
+
+## PC-HQ1 (DHCP client)
+eth0             UP             192.168.10.101/24 fe80::5200:ff:fe03:0/64
+default via 192.168.10.1 dev eth0 proto dhcp metric 100
+192.168.10.0/24 dev eth0 proto kernel scope link src 192.168.10.101 metric 100
+
+$ getent hosts example.com
+2606:4700:10::6814:179a example.com
+2606:4700:10::ac42:93f3 example.com
+
+$ wget --server-response --spider example.com/
+Connecting to example.com (example.com)|104.20.23.154|:80... connected.
+HTTP request sent, awaiting response...
+  HTTP/1.1 200 OK
+  Server: cloudflare
+Remote file exists and could contain further links,
+
+$ wget --server-response --spider example.com/blocked
+Connecting to example.com (example.com)|104.20.23.154|:80... connected.
+HTTP request sent, awaiting response...
+  HTTP/1.1 403 Forbidden
+  Content-Security-Policy: frame-ancestors 'self'
+  Content-Length: 4764
+Remote file does not exist -- broken link!!!
+
+$ ping -c 3 8.8.8.8
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=127 time=70.9 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=127 time=92.3 ms
+64 bytes from 8.8.8.8: icmp_seq=3 ttl=127 time=53.1 ms
+3 packets transmitted, 3 received, 0% packet loss, time 2005ms
+
+$ ping -c 90 8.8.8.8      (run to hold the session open for the SNAT check below)
+90 packets transmitted, 78 received, 13% packet loss, time 89448ms
+rtt min/avg/max/mdev = 50.320/71.264/681.400/70.775 ms
+# Cause of the loss not investigated; the session stayed up throughout.
+
+$ nc -vz -w 3 192.168.20.10 3389
+nc: connect to 192.168.20.10 port 3389 (tcp) timed out: Operation now in progress
+$ nc -vz -w 3 192.168.20.10 8080
+Connection to 192.168.20.10 8080 port [tcp/http-alt] succeeded!
+# Note: a TCP connect on 8080 succeeds even before portal login, because
+# auth-ports 8080 makes the FortiGate answer the handshake for the captive portal.
+
+## FGT-HQ - SNAT session for PC-HQ1 -> 8.8.8.8 (ping running)
+FGT-HQ # diagnose sys session filter src 192.168.10.101
+FGT-HQ # diagnose sys session filter dst 8.8.8.8
+FGT-HQ # diagnose sys session list
+session info: proto=1 proto_state=00 duration=24 expire=59 timeout=0 flags=00000000 socktype=0 sockport=0 av_idx=0 use=4
+statistic(bytes/packets/allow_err): org=2016/24/1 reply=1764/21/1 tuples=3
+orgin->sink: org pre->post, reply pre->post dev=3->6/6->3 gwy=192.168.248.2/192.168.10.101
+hook=post dir=org act=snat 192.168.10.101:3905->8.8.8.8:8(192.168.248.137:64321)
+hook=pre dir=reply act=dnat 8.8.8.8:64321->192.168.248.137:0(192.168.10.101:3905)
+hook=post dir=reply act=noop 8.8.8.8:3905->192.168.10.101:0(0.0.0.0:0)
+src_mac=50:00:00:03:00:00
+misc=0 policy_id=4 pol_uuid_idx=14731 auth_info=0 chk_client_info=0 vd=0
+total session 1
+
+## FGT-HQ - web filter block (policy 4, Internet)
+1: date=2026-12-06 time=15:12:28 logid="0315012544" type="utm" subtype="webfilter" eventtype="urlfilter" level="warning"
+urlfilterlist="LAB-URL-BLOCK" policyid=4 srcip=192.168.10.101 srcintf="port1" dstip=104.20.23.154 dstport=80
+dstintf="port4" dstintfrole="wan" service="HTTP" hostname="example.com" profile="WF-LAB" action="blocked"
+url="http://example.com/blocked" urlsource="Local URLfilter Block" msg="URL was blocked because it is in the URL filter list"
+
+## FGT-HQ - implicit deny (policy 0), PC-HQ1 -> PC-BR1 TCP/3389
+1: date=2026-12-06 time=15:13:11 logid="0000000013" type="traffic" subtype="forward" level="notice"
+srcip=192.168.10.101 srcport=46128 srcintf="port1" dstip=192.168.20.10 dstport=3389 dstintf="VPN1"
+sessionid=206 proto=6 action="deny" policyid=0 policytype="policy" service="RDP" vpntype="ipsecvpn"
+2: date=2026-12-06 time=15:13:10 ... same flow, sessionid=204 action="deny" policyid=0 service="RDP"
+
+## FGT-HQ - DHCP lease list (server ID 2, port1)
+FGT-HQ # execute dhcp lease-list
+port1
+IP               MAC-Address        Hostname  SERVER-ID  Expiry
+192.168.10.100   50:00:00:04:00:00  ubuntu    2          Sun Dec 13 11:11:51 2026
+192.168.10.101   50:00:00:03:00:00  ubuntu    2          Sun Dec 13 11:23:54 2026
