@@ -37,5 +37,6 @@ All images are real captures from the EVE-NG lab on 2026-12-06. Console captures
 | 21 | [21-pc-hq1-internet-blocked-and-ping.png](evidence/21-pc-hq1-internet-blocked-and-ping.png) | PC-HQ1: `example.com/blocked` gets the FortiGate 403 block page; ping 8.8.8.8 3/3 |
 | 22 | [22-pc-br2-dhcp-dns-internet-blocked.png](evidence/22-pc-br2-dhcp-dns-internet-blocked.png) | PC-BR2: DHCP address and route, DNS lookup, `example.com/blocked` blocked |
 | 23 | [23-pc-br2-internet-http-200-and-ping.png](evidence/23-pc-br2-internet-http-200-and-ping.png) | PC-BR2: `HTTP/1.1 200 OK` from `example.com`; ping 8.8.8.8 2/3 |
+| 24 | [24-pc-br1-reservation-after-renew.png](evidence/24-pc-br1-reservation-after-renew.png) | PC-BR1: connection down and up, address returns as reserved 192.168.20.10; client DNS server 192.168.248.2 |
 
 Text output of the per-tunnel SD-WAN test is in [../docs/evidence/sdwan-failover-fgt-hq.txt](../docs/evidence/sdwan-failover-fgt-hq.txt).
