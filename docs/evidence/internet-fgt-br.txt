@@ -27,8 +27,12 @@ $ ping -c 3 8.8.8.8
 64 bytes from 8.8.8.8: icmp_seq=1 ttl=127 time=59.1 ms
 64 bytes from 8.8.8.8: icmp_seq=2 ttl=127 time=58.6 ms
 3 packets transmitted, 2 received, 33% packet loss, time 2003ms
-# One of three replies was lost on this run. The longer ping used for the
-# session check below ran without interruption.
+# One of three replies was lost on this run.
+
+$ ping -c 90 8.8.8.8      (run to hold the session open for the SNAT check below)
+90 packets transmitted, 80 received, 11% packet loss, time 89346ms
+rtt min/avg/max/mdev = 48.248/64.563/156.479/20.219 ms
+# Cause of the loss not investigated; the session stayed up throughout.
 
 ## FGT-BR - SNAT session for PC-BR2 -> 8.8.8.8
 FGT-BR # diagnose sys session filter src 192.168.20.100
