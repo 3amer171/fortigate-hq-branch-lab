@@ -55,6 +55,8 @@ Client side:
 
 Server-side lease lists for both sites are in [`evidence/internet-and-deny-fgt-hq.txt`](evidence/internet-and-deny-fgt-hq.txt) and [`evidence/internet-fgt-br.txt`](evidence/internet-fgt-br.txt).
 
-Name resolution works on the clients (`getent hosts example.com`). The DNS server addresses handed out were not captured; with `dns-service default` they are the FortiGate's system DNS servers.
+Name resolution works on the clients (`getent hosts example.com`). With `dns-service default` the clients get the FortiGate's DNS server. On PC-BR1 that is `192.168.248.2`, the upstream NAT gateway that port4 learned by DHCP; the static system DNS (96.45.45.45 / 96.45.46.46) is not what clients receive while port4 is a DHCP client.
+
+PC-BR1 keeps its reservation after a forced renew (connection down and up): [screenshot 24](../screenshots/evidence/24-pc-br1-reservation-after-renew.png).
 
 Per-PC setup and checks: [`configs/linux`](../configs/linux).

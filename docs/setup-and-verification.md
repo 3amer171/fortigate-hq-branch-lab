@@ -46,8 +46,8 @@ No pre-shared key exists in this lab, so none needed removing from the published
 | PC-BR1 reservation | `ip addr` on PC-BR1 | **Actual**: `inet 192.168.20.10/24 ... dynamic` ([06](../screenshots/evidence/06-pc-br1-dhcp-reservation.png)) |
 | HQ clients | `ip -br addr; ip route` on PC-HQ1 / PC-HQ2 | **Actual**: 192.168.10.101/24 and 192.168.10.100/24, `default via 192.168.10.1 proto dhcp` |
 | HQ leases | `FGT-HQ # execute dhcp lease-list` | **Actual**: 192.168.10.100 → 50:00:00:04:00:00 (PC-HQ2), 192.168.10.101 → 50:00:00:03:00:00 (PC-HQ1), server ID 2 ([evidence](evidence/internet-and-deny-fgt-hq.txt)) |
-| Reservation survives renew | PC-BR1: `sudo nmcli connection down netplan-eth0 && sudo nmcli connection up netplan-eth0`, then `ip -br addr` | **Expected**: still 192.168.20.10 (not captured) |
-| Client DNS | `nmcli -g IP4.DNS device show eth0` | **Expected**: the FortiGate's system DNS servers (not captured) |
+| Reservation survives renew | PC-BR1: `nmcli connection down netplan-eth0; nmcli connection up netplan-eth0`, with `ip -br addr show eth0` before, between and after | **Actual**: 192.168.20.10 before; no IPv4 address while down; 192.168.20.10 again after the new DHCP exchange, `default via 192.168.20.1 proto dhcp` ([24](../screenshots/evidence/24-pc-br1-reservation-after-renew.png)) |
+| Client DNS | `nmcli -g ip4.dns device show eth0` | **Actual**: `192.168.248.2` on PC-BR1 ([24](../screenshots/evidence/24-pc-br1-reservation-after-renew.png)). FGT-BR `get system dns` shows 96.45.45.45 / 96.45.46.46, so the client is getting the DNS server port4 learned from the upstream DHCP server (FortiOS uses it when `dns-server-override` is left at its default, enable) |
 
 ## 3. VPN, routing and inter-site traffic
 
@@ -90,7 +90,7 @@ execute log display
 | HQ source NAT | `diagnose sys session filter src 192.168.10.101`, `filter dst 8.8.8.8`, `diagnose sys session list` | **Actual**: `act=snat 192.168.10.101:3905->8.8.8.8:8(192.168.248.137:64321)`, `policy_id=4` ([evidence](evidence/internet-and-deny-fgt-hq.txt)) |
 | HQ Web Filter on Internet traffic | PC-HQ1: `wget --server-response --spider example.com/blocked` | **Actual**: `HTTP/1.1 403 Forbidden` (FortiGate block page); FGT-HQ log `policyid=4 dstintf="port4" profile="WF-LAB" action="blocked" url="http://example.com/blocked"` ([21](../screenshots/evidence/21-pc-hq1-internet-blocked-and-ping.png)) |
 | Branch client DNS + HTTP | PC-BR2: same commands | **Actual**: resolves, `HTTP/1.1 200 OK` ([22](../screenshots/evidence/22-pc-br2-dhcp-dns-internet-blocked.png), [23](../screenshots/evidence/23-pc-br2-internet-http-200-and-ping.png)) |
-| Branch client ping | PC-BR2: `ping -c 3 8.8.8.8` | **Actual**: 2/3 (one reply lost on that run); a following 90-ping run kept a live session ([23](../screenshots/evidence/23-pc-br2-internet-http-200-and-ping.png)) |
+| Branch client ping | PC-BR2: `ping -c 3 8.8.8.8` | **Actual**: 2/3; a 90-ping run got 80/90 (11% loss). PC-HQ1's 90-ping run got 78/90 (13% loss). Cause of the Internet-side loss not investigated ([23](../screenshots/evidence/23-pc-br2-internet-http-200-and-ping.png)) |
 | Branch source NAT | same session filter with `src 192.168.20.100` on FGT-BR | **Actual**: `act=snat 192.168.20.100:2916->8.8.8.8:8(192.168.248.138:63332)`, `policy_id=3` ([evidence](evidence/internet-fgt-br.txt)) |
 | Branch Web Filter on Internet traffic | PC-BR2: `wget --server-response --spider example.com/blocked` | **Actual**: `HTTP/1.1 403 Forbidden`; FGT-BR log `policyid=3 profile="WF-LAB" action="blocked"` ([22](../screenshots/evidence/22-pc-br2-dhcp-dns-internet-blocked.png), [evidence](evidence/internet-fgt-br.txt)) |
 
