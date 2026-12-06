@@ -45,7 +45,7 @@ No pre-shared key exists in this lab, so none needed removing from the published
 | Branch leases | `FGT-BR # execute dhcp lease-list` | **Actual**: 192.168.20.10 → 50:00:00:05:00:00, 192.168.20.100 → 50:00:00:06:00:00 ([09](../screenshots/evidence/09-fgt-br-dhcp-leases.png)) |
 | PC-BR1 reservation | `ip addr` on PC-BR1 | **Actual**: `inet 192.168.20.10/24 ... dynamic` ([06](../screenshots/evidence/06-pc-br1-dhcp-reservation.png)) |
 | HQ clients | `ip -br addr; ip route` on PC-HQ1 / PC-HQ2 | **Actual**: 192.168.10.101/24 and 192.168.10.100/24, `default via 192.168.10.1 proto dhcp` |
-| HQ leases | `FGT-HQ # execute dhcp lease-list` | **Expected**: .100 and .101 against PC-HQ2 / PC-HQ1 MACs (not captured) |
+| HQ leases | `FGT-HQ # execute dhcp lease-list` | **Actual**: 192.168.10.100 → 50:00:00:04:00:00 (PC-HQ2), 192.168.10.101 → 50:00:00:03:00:00 (PC-HQ1), server ID 2 ([evidence](evidence/internet-and-deny-fgt-hq.txt)) |
 | Reservation survives renew | PC-BR1: `sudo nmcli connection down netplan-eth0 && sudo nmcli connection up netplan-eth0`, then `ip -br addr` | **Expected**: still 192.168.20.10 (not captured) |
 | Client DNS | `nmcli -g IP4.DNS device show eth0` | **Expected**: the FortiGate's system DNS servers (not captured) |
 
@@ -67,7 +67,7 @@ No pre-shared key exists in this lab, so none needed removing from the published
 | Approved after login | Log in as `hquser` | **Actual**: PC-BR1 server log `192.168.10.101 - - "GET / HTTP/1.1" 200` ([10](../screenshots/evidence/10-auth-success-web-server-log.png)) |
 | Web Filter blocks a URL | `http://192.168.20.10:8080/blocked/` | **Actual**: block page "Local URLfilter Block"; FGT-HQ log `user="hquser" group="HQ-Users" policyid=1 profile="WF-LAB" action="blocked"` ([15](../screenshots/evidence/15-webfilter-block-page.png), [16](../screenshots/evidence/16-webfilter-log.png)) |
 | Antivirus blocks a file | `http://192.168.20.10:8080/eicar.com` | **Actual**: connection reset; FGT-BR log `virus="EICAR_TEST_FILE" profile="AV-LAB" action="blocked"` ([17](../screenshots/evidence/17-antivirus-eicar-reset.png), [18](../screenshots/evidence/18-antivirus-log-fgt-br.png)) |
-| Service not in any policy | From PC-HQ1: `nc -vz -w 3 192.168.20.10 3389` | **Expected**: timeout; `execute log filter category 0` + `execute log display` shows `policyid=0 action="deny"` (not captured) |
+| Service not in any policy | From PC-HQ1: `nc -vz -w 3 192.168.20.10 3389` | **Actual**: `timed out`; FGT-HQ traffic log `dstport=3389 dstintf="VPN1" action="deny" policyid=0 service="RDP"` ([19](../screenshots/evidence/19-pc-hq1-dhcp-dns-implicit-deny.png), [evidence](evidence/internet-and-deny-fgt-hq.txt)) |
 
 Reading the logs on a FortiGate without a disk:
 
@@ -85,10 +85,16 @@ execute log display
 | FGT-HQ reaches the Internet | `execute ping-options reset` then `execute ping 8.8.8.8` | **Actual**: 4/5 replies, ~52 ms |
 | FGT-BR reaches the Internet | same on FGT-BR | **Actual**: 4/5 replies, ~52 ms |
 | Default route | `get router info routing-table all` | **Actual**: `S* 0.0.0.0/0 [5/0] via 192.168.248.2, port4` on FGT-HQ |
-| HQ client DNS + HTTP | PC-HQ1: `getent hosts example.com` then `wget -S --spider http://example.com` | **Expected**: name resolves, `HTTP/1.1 200 OK` (not captured - PC was locked) |
-| Branch client DNS + HTTP | PC-BR2: same commands | **Expected**: same (not captured) |
-| Source NAT in use | `diagnose sys session filter src 192.168.10.101` + `diagnose sys session list` | **Expected**: session shows `act=snat 192.168.10.101 -> 192.168.248.137` (not captured) |
-| Web Filter on Internet traffic | PC-HQ1: `wget -S --spider http://example.com/blocked` | **Expected**: FortiGate block page, log `policyid=4 action="blocked"` (not captured) |
+| HQ client DNS + HTTP | PC-HQ1: `getent hosts example.com` then `wget --server-response --spider example.com/` | **Actual**: resolves (2606:4700:10::6814:179a ...), `HTTP/1.1 200 OK` from 104.20.23.154 ([20](../screenshots/evidence/20-pc-hq1-internet-http-200.png)) |
+| HQ client ping | PC-HQ1: `ping -c 3 8.8.8.8` | **Actual**: 3/3, 0% loss, ttl 127 ([21](../screenshots/evidence/21-pc-hq1-internet-blocked-and-ping.png)) |
+| HQ source NAT | `diagnose sys session filter src 192.168.10.101`, `filter dst 8.8.8.8`, `diagnose sys session list` | **Actual**: `act=snat 192.168.10.101:3905->8.8.8.8:8(192.168.248.137:64321)`, `policy_id=4` ([evidence](evidence/internet-and-deny-fgt-hq.txt)) |
+| HQ Web Filter on Internet traffic | PC-HQ1: `wget --server-response --spider example.com/blocked` | **Actual**: `HTTP/1.1 403 Forbidden` (FortiGate block page); FGT-HQ log `policyid=4 dstintf="port4" profile="WF-LAB" action="blocked" url="http://example.com/blocked"` ([21](../screenshots/evidence/21-pc-hq1-internet-blocked-and-ping.png)) |
+| Branch client DNS + HTTP | PC-BR2: same commands | **Actual**: resolves, `HTTP/1.1 200 OK` ([22](../screenshots/evidence/22-pc-br2-dhcp-dns-internet-blocked.png), [23](../screenshots/evidence/23-pc-br2-internet-http-200-and-ping.png)) |
+| Branch client ping | PC-BR2: `ping -c 3 8.8.8.8` | **Actual**: 2/3 (one reply lost on that run); a following 90-ping run kept a live session ([23](../screenshots/evidence/23-pc-br2-internet-http-200-and-ping.png)) |
+| Branch source NAT | same session filter with `src 192.168.20.100` on FGT-BR | **Actual**: `act=snat 192.168.20.100:2916->8.8.8.8:8(192.168.248.138:63332)`, `policy_id=3` ([evidence](evidence/internet-fgt-br.txt)) |
+| Branch Web Filter on Internet traffic | PC-BR2: `wget --server-response --spider example.com/blocked` | **Actual**: `HTTP/1.1 403 Forbidden`; FGT-BR log `policyid=3 profile="WF-LAB" action="blocked"` ([22](../screenshots/evidence/22-pc-br2-dhcp-dns-internet-blocked.png), [evidence](evidence/internet-fgt-br.txt)) |
+
+Note: `wget -S` is written as `--server-response` because the VNC console drops the Shift key.
 
 ## 6. SD-WAN failover and recovery
 

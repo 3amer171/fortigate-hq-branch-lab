@@ -53,6 +53,8 @@ Client side:
 | PC-BR1 | 192.168.20.10/24 (dynamic) | 192.168.20.1 | [screenshot 06](../screenshots/evidence/06-pc-br1-dhcp-reservation.png) |
 | PC-BR2 | 192.168.20.100 | 192.168.20.1 | FGT-BR lease list |
 
-DNS on the clients was not captured; the expected DNS servers are the FortiGate's system DNS (96.45.45.45 and 96.45.46.46 by default).
+Server-side lease lists for both sites are in [`evidence/internet-and-deny-fgt-hq.txt`](evidence/internet-and-deny-fgt-hq.txt) and [`evidence/internet-fgt-br.txt`](evidence/internet-fgt-br.txt).
+
+Name resolution works on the clients (`getent hosts example.com`). The DNS server addresses handed out were not captured; with `dns-service default` they are the FortiGate's system DNS servers.
 
 Per-PC setup and checks: [`configs/linux`](../configs/linux).
