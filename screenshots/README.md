@@ -1,0 +1,36 @@
+# Screenshots
+
+All images are real captures from the EVE-NG lab on 2026-12-06. Console captures were taken through the EVE-NG HTML5 console. They contain no passwords or keys.
+
+## Firewall Policy page (GUI)
+
+| File | Status |
+| --- | --- |
+| `FGT-HQ-firewall-policies.png` | Pending: needs an admin GUI login on a HQ PC |
+| `FGT-BR-firewall-policies.png` | Pending: needs an admin GUI login on a Branch PC |
+
+## Evidence
+
+| # | File | What it shows |
+| --- | --- | --- |
+| 00 | [00-eve-topology-before-internet.png](evidence/00-eve-topology-before-internet.png) | EVE canvas after WAN2 was added, before the Internet clouds. Current topology: [../topology/topology.png](../topology/topology.png) |
+| 01 | [01-fgt-hq-policy-cli.jpg](evidence/01-fgt-hq-policy-cli.jpg) | FGT-HQ `show firewall policy`: policies 2 `HQ-to-BR` and 3 `BR-to-HQ`, WF-LAB + AV-LAB, logging |
+| 02 | [02-fgt-br-tunnels-sdwan-health.jpg](evidence/02-fgt-br-tunnels-sdwan-health.jpg) | FGT-BR: VPN1/VPN2 selectors 1/1, both health checks alive, members priority 1 and 10 |
+| 03 | [03-fgt-br-routing-table.jpg](evidence/03-fgt-br-routing-table.jpg) | FGT-BR routing table: 192.168.10.0/24 via VPN1 (priority 1) and VPN2 (priority 10) |
+| 04 | [04-site-to-site-ping.jpg](evidence/04-site-to-site-ping.jpg) | FGT-HQ pings 192.168.20.1 from 192.168.10.1 through the VPN, 0% loss |
+| 05 | [05-fgt-hq-auth-group-policy.jpg](evidence/05-fgt-hq-auth-group-policy.jpg) | `HQ-Users` contains `hquser`; policy 1 requires the group for BR-WEB on HTTP/8080 |
+| 06 | [06-pc-br1-dhcp-reservation.png](evidence/06-pc-br1-dhcp-reservation.png) | PC-BR1 `ip addr`: MAC 50:00:00:05:00:00, 192.168.20.10/24 dynamic |
+| 07 | [07-fgt-hq-gui-policies-partial.png](evidence/07-fgt-hq-gui-policies-partial.png) | Early FGT-HQ GUI view from PC-HQ1 (columns cut off; taken before the Internet policy) |
+| 08 | [08-auth-portal-pc-hq1.png](evidence/08-auth-portal-pc-hq1.png) | PC-HQ1 opening BR-WEB gets the FortiGate "Authentication Required" page |
+| 09 | [09-fgt-br-dhcp-leases.png](evidence/09-fgt-br-dhcp-leases.png) | FGT-BR lease list: .10 (PC-BR1, reserved) and .100 (PC-BR2) |
+| 10 | [10-auth-success-web-server-log.png](evidence/10-auth-success-web-server-log.png) | PC-BR1 web server log after login: `192.168.10.101 ... GET / 200` |
+| 11 | [11-ping-all-pcs-from-pc-br1.png](evidence/11-ping-all-pcs-from-pc-br1.png) | PC-BR1 pings PC-BR2, PC-HQ2, PC-HQ1, 0% loss |
+| 12 | [12-sdwan-failover-vpn1-dead.png](evidence/12-sdwan-failover-vpn1-dead.png) | FGT-BR with port2 down: `HC_VPN1 dead`, route to HQ via VPN2 only |
+| 13 | [13-sdwan-recovery-vpn1-primary.png](evidence/13-sdwan-recovery-vpn1-primary.png) | After port2 is restored: VPN1 back as the priority-1 route |
+| 14 | [14-sdwan-failover-ping-loss.png](evidence/14-sdwan-failover-ping-loss.png) | Continuous ping PC-BR1 → PC-HQ1 during failover and recovery: 56/60 |
+| 15 | [15-webfilter-block-page.png](evidence/15-webfilter-block-page.png) | PC-HQ1 gets the Web Filter block page for `/blocked/` |
+| 16 | [16-webfilter-log.png](evidence/16-webfilter-log.png) | FGT-HQ web filter log: user hquser, group HQ-Users, policy 1, WF-LAB, blocked |
+| 17 | [17-antivirus-eicar-reset.png](evidence/17-antivirus-eicar-reset.png) | PC-HQ1 download of `eicar.com` is reset |
+| 18 | [18-antivirus-log-fgt-br.png](evidence/18-antivirus-log-fgt-br.png) | FGT-BR antivirus log: `EICAR_TEST_FILE`, AV-LAB, blocked |
+
+Text output of the per-tunnel SD-WAN test is in [../docs/evidence/sdwan-failover-fgt-hq.txt](../docs/evidence/sdwan-failover-fgt-hq.txt).
