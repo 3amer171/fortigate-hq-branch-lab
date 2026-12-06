@@ -17,7 +17,7 @@ Graduation project, FortiOS Administrator course (Creativa, 13 Oct – 3 Dec 202
 | [`docs/addressing-and-dhcp.md`](docs/addressing-and-dhcp.md) | Address plan, DHCP servers, the PC-BR1 reservation |
 | [`docs/firewall-policy-matrix.md`](docs/firewall-policy-matrix.md) | Policies on both FortiGates, NAT, auth, where WF/AV apply, deny behaviour |
 | [`docs/setup-and-verification.md`](docs/setup-and-verification.md) | Build order and every test, marked Actual or Expected |
-| [`screenshots/`](screenshots/) | Real lab captures with captions |
+| [`screenshots/`](screenshots/) | Real lab captures with captions, including the Firewall Policy GUI page of [FGT-HQ](screenshots/FGT-HQ-firewall-policies.png) and [FGT-BR](screenshots/FGT-BR-firewall-policies.png) |
 
 ## Design at a glance
 
@@ -94,7 +94,7 @@ The `.cli` files are the command sets that were applied. The `.conf` files are t
 
 ## Missing
 
-- `screenshots/FGT-HQ-firewall-policies.png` and `screenshots/FGT-BR-firewall-policies.png` - the Firewall Policy GUI page needs an admin login on a LAN PC.
+Nothing from the publishing brief is outstanding. Out of scope by design: High Availability.
 
 ## Repository notes
 
