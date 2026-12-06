@@ -62,7 +62,14 @@ Graduation project, FortiOS Administrator course (Creativa, 13 Oct – 3 Dec 202
 4. Put the PCs on DHCP (`nmcli connection up netplan-eth0`) and start the web server on PC-BR1 ([`PC-BR1.md`](configs/linux/PC-BR1.md)).
 5. Run the checks in [`docs/setup-and-verification.md`](docs/setup-and-verification.md).
 
-The `.cli` files are command sets, not FortiGate backup files. A FortiGate `.conf` backup is not included yet (see Missing below).
+The `.cli` files are the command sets that were applied. The `.conf` files are the full running configuration of each FortiGate after all tests:
+
+| File | Source | Sanitised |
+| --- | --- | --- |
+| [`FGT-HQ.conf`](configs/fortigate/FGT-HQ.conf) | `show` on the FGT-HQ console (FortiOS 7.0.12 build0523), 2026-12-06 | 25 `ENC` values replaced with `ENC <REMOVED>` |
+| [`FGT-BR.conf`](configs/fortigate/FGT-BR.conf) | `show` on the FGT-BR console, 2026-12-06 | 24 `ENC` values replaced with `ENC <REMOVED>` |
+
+`show` prints the same content and `#config-version` header as a GUI backup. The removed values are the encrypted admin, `auditor` and (on FGT-HQ) `hquser` passwords and the passphrases of the built-in certificates and SSH keys. The output contained no private keys. To restore one: put real passwords back in place of `<REMOVED>` (or delete those lines), then use *System > Configuration > Restore*.
 
 ## Results
 
@@ -88,7 +95,6 @@ The `.cli` files are command sets, not FortiGate backup files. A FortiGate `.con
 ## Missing
 
 - `screenshots/FGT-HQ-firewall-policies.png` and `screenshots/FGT-BR-firewall-policies.png` - the Firewall Policy GUI page needs an admin login on a LAN PC.
-- FortiGate `.conf` backups - need a GUI or SCP backup; would be sanitised (encrypted passwords and keys removed) before upload.
 
 ## Repository notes
 
