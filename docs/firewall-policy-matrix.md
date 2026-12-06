@@ -58,9 +58,10 @@ Because inter-site traffic passes two FortiGates, it is inspected twice: HQ → 
 
 ## GUI screenshots
 
-Required GUI captures of the Firewall Policy page:
+Firewall Policy page, *By Sequence* view:
 
-- FGT-HQ: **pending**, see the README "Missing" list. A partial earlier GUI capture (before the Internet policy existed) is [07](../screenshots/evidence/07-fgt-hq-gui-policies-partial.png).
-- FGT-BR: **pending**.
+- FGT-HQ: [`FGT-HQ-firewall-policies.png`](../screenshots/FGT-HQ-firewall-policies.png)
+- FGT-BR: [`FGT-BR-firewall-policies.png`](../screenshots/FGT-BR-firewall-policies.png)
 
-CLI view of the HQ policies: [01](../screenshots/evidence/01-fgt-hq-policy-cli.jpg), [05](../screenshots/evidence/05-fgt-hq-auth-group-policy.jpg).
+Both match the tables above, including NAT only on the Internet policies and logging on the implicit deny. More GUI pages (SD-WAN, IPsec, Web Filter, user groups, DHCP): [`screenshots/README.md`](../screenshots/README.md#other-gui-pages).
+
