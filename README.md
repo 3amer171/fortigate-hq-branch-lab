@@ -92,10 +92,6 @@ The `.cli` files are the command sets that were applied. The `.conf` files are t
 - **Certificate authentication with the factory certificate** (`peertype any`) instead of a pre-shared key. Fine for a lab; use a PSK or a private CA in production.
 - **No FortiGuard.** Web Filter uses a local URL list; Antivirus uses the image's built-in signatures.
 
-## Missing
-
-Nothing from the publishing brief is outstanding. Out of scope by design: High Availability.
-
 ## Repository notes
 
 The original empty placeholder file `Topology` was replaced by the `topology/` folder (a file and folder differing only in case break checkouts on Windows and macOS). The placeholders `Presentation` and `Configration file` are left as they were.
