@@ -1,0 +1,63 @@
+# FGT-BR / PC-BR2 - client Internet and web filter evidence
+# Captured 2026-12-06 (lab clock), FortiOS v7.0.12 build0523.
+# Output copied from the FGT-BR console and the PC-BR2 terminal. Nothing edited
+# except removal of blank lines and unrelated header lines.
+
+## PC-BR2 (DHCP client)
+eth0             UP             192.168.20.100/24 fe80::5200:ff:fe06:0/64
+default via 192.168.20.1 dev eth0 proto dhcp metric 100
+192.168.20.0/24 dev eth0 proto kernel scope link src 192.168.20.100 metric 100
+
+$ getent hosts example.com
+2606:4700:10::6814:179a example.com
+2606:4700:10::ac42:93f3 example.com
+
+$ wget --server-response --spider example.com/
+  HTTP/1.1 200 OK
+  Server: cloudflare
+Remote file exists and could contain further links,
+
+$ wget --server-response --spider example.com/blocked
+Connecting to example.com (example.com)|172.66.147.243|:80... connected.
+  HTTP/1.1 403 Forbidden
+  Content-Length: 4764
+Remote file does not exist -- broken link!!!
+
+$ ping -c 3 8.8.8.8
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=127 time=59.1 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=127 time=58.6 ms
+3 packets transmitted, 2 received, 33% packet loss, time 2003ms
+# One of three replies was lost on this run.
+
+$ ping -c 90 8.8.8.8      (run to hold the session open for the SNAT check below)
+90 packets transmitted, 80 received, 11% packet loss, time 89346ms
+rtt min/avg/max/mdev = 48.248/64.563/156.479/20.219 ms
+# Cause of the loss not investigated; the session stayed up throughout.
+
+## FGT-BR - SNAT session for PC-BR2 -> 8.8.8.8
+FGT-BR # diagnose sys session filter src 192.168.20.100
+FGT-BR # diagnose sys session filter dst 8.8.8.8
+FGT-BR # diagnose sys session list
+session info: proto=1 proto_state=00 duration=24 expire=59 timeout=0 flags=00000000 socktype=0 sockport=0 av_idx=0 use=4
+statistic(bytes/packets/allow_err): org=2100/25/1 reply=2016/24/1 tuples=3
+orgin->sink: org pre->post, reply pre->post dev=3->6/6->3 gwy=192.168.248.2/192.168.20.100
+hook=post dir=org act=snat 192.168.20.100:2916->8.8.8.8:8(192.168.248.138:63332)
+hook=pre dir=reply act=dnat 8.8.8.8:63332->192.168.248.138:0(192.168.20.100:2916)
+hook=post dir=reply act=noop 8.8.8.8:2916->192.168.20.100:0(0.0.0.0:0)
+src_mac=50:00:00:06:00:00
+misc=0 policy_id=3 pol_uuid_idx=14730 auth_info=0 chk_client_info=0 vd=0
+total session 1
+
+## FGT-BR - web filter block (policy 3, Internet)
+1: date=2026-12-06 time=15:15:50 logid="0315012544" type="utm" subtype="webfilter" eventtype="urlfilter" level="warning"
+urlfilterlist="LAB-URL-BLOCK" policyid=3 srcip=192.168.20.100 srcintf="port1" dstip=172.66.147.243 dstport=80
+dstintf="port4" dstintfrole="wan" service="HTTP" hostname="example.com" profile="WF-LAB" action="blocked"
+url="http://example.com/blocked" urlsource="Local URLfilter Block" msg="URL was blocked because it is in the URL filter list"
+
+## FGT-BR - DHCP lease list (server ID 2, port1)
+FGT-BR # execute dhcp lease-list
+port1
+IP               MAC-Address        Hostname  SERVER-ID  Expiry
+192.168.20.100   50:00:00:06:00:00  ubuntu    2          Sun Dec 13 11:38:51 2026
+192.168.20.10    50:00:00:05:00:00  ubuntu    2          Sun Dec 13 11:38:49 2026
+# 192.168.20.10 is the MAC reservation for PC-BR1 (outside the .100-.199 pool).
